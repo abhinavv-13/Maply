@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="./public/assets/maps-os-mascot.png" width="84" height="84" alt="Google Maps Scraper OS Mascot" />
+<img src="./public/assets/maps-os-mascot.png" width="84" height="84" alt="MAPLY Mascot" />
 
-# Google Maps Scraper OS
+# Maply
 
 **Concurrent Puppeteer Google Maps Lead Extractor with Sticky Proxy Rotation, SQLite WAL Persistence & Live SSE Workbench**
 
@@ -25,7 +25,7 @@ Extract structured local business listings from Google Maps search feeds, switch
 
 Scraping Google Maps reliably requires handling lazy-loaded virtual feeds, regional GDPR consent dialogs, mid-scroll result plateaus, `/sorry/` CAPTCHA triggers, and secondary place-detail drawers where websites and emails actually live.
 
-**Google Maps Scraper OS** coordinates headless Chromium workers behind an Express + SQLite WAL backend so long scrapes remain resumable, inspectable, and exportable:
+**Maply** coordinates headless Chromium workers behind an Express + SQLite WAL backend so long scrapes remain resumable, inspectable, and exportable:
 
 - **Concurrent Worker Queue (`MAX_PARALLEL_JOBS=5`)**: Accepts scraping jobs into `data/maps.sqlite`, tracks queued vs running slots in real time, and runs up to 5 Puppeteer jobs in parallel via `pumpQueue()`.
 - **Dual Extraction Profiles (`Fast` vs `Detail`)**:
@@ -41,7 +41,7 @@ Scraping Google Maps reliably requires handling lazy-loaded virtual feeds, regio
 
 ```mermaid
 flowchart LR
-    UI["Maps OS UI<br/>Query · Route · Filters"] --> API["Express Server (:3942)<br/>POST /api/jobs"]
+    UI["MAPLY UI<br/>Query · Route · Filters"] --> API["Express Server (:3942)<br/>POST /api/jobs"]
     API --> QUE["FIFO Queue (pumpQueue)<br/>Up to 5 Parallel Jobs"]
     QUE --> NET{Route}
     NET -->|Local| BR["Puppeteer Chromium<br/>Direct Egress"]
@@ -99,8 +99,8 @@ When a session encounters `captcha` (`/sorry/` URL, `"unusual traffic"`, `"not a
 ## Quick Start
 
 ```bash
-git clone https://github.com/abhinavv-13/Google-Maps-Scraper-OS.git
-cd Google-Maps-Scraper-OS
+git clone https://github.com/abhinavv-13/Maply.git
+cd Maply
 npm install
 cp .env.example .env
 npm start
@@ -161,7 +161,7 @@ position,name,category,rating,reviewCount,address,phone,website,email,status,map
 ## Repository Structure
 
 ```text
-google-maps-os/
+Maply/
 ├── public/
 │   ├── assets/
 │   │   └── maps-os-mascot.png      # Ocean Teal mascot asset

@@ -75,7 +75,7 @@ function applyTheme(theme, skipSave = false) {
   $("#themeIconMoon")?.classList.toggle("hidden", theme === "dark");
   if (!skipSave) {
     try {
-      localStorage.setItem("maps-os-theme", theme);
+      localStorage.setItem("maply-theme", theme);
     } catch {
       /* ignore storage blocks */
     }
@@ -87,7 +87,9 @@ function applyTheme(theme, skipSave = false) {
 
 const savedTheme = (() => {
   try {
-    return localStorage.getItem("maps-os-theme") === "dark" ? "dark" : "light";
+    return (localStorage.getItem("maply-theme") || localStorage.getItem("maps-os-theme")) === "dark"
+      ? "dark"
+      : "light";
   } catch {
     return "light";
   }
