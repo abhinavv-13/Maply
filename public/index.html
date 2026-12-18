@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Google Maps Scraper OS — Structured Google Maps lead extraction with NodeMaven proxy rotation, fast/detail reports, sortable results, CSV export, and SQLite history."
+    />
+    <meta name="theme-color" content="#F7F9F9" />
+    <link rel="icon" type="image/png" href="/assets/maps-os-mascot.png" />
+    <title>Google Maps Scraper OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="railBackdrop" class="rail-backdrop hidden" aria-hidden="true"></div>
+
+      <!-- Top Application Bar (54px) -->
+      <header class="topbar">
+        <div class="topbar-brand-slot">
+          <button
+            type="button"
+            id="mobileRailBtn"
+            class="mobile-rail-btn"
+            aria-label="Toggle scrape configuration drawer"
+            aria-expanded="false"
+            aria-controls="configRail"
+          >
+            <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" x2="20" y1="12" y2="12" />
+              <line x1="4" x2="20" y1="6" y2="6" />
+              <line x1="4" x2="20" y1="18" y2="18" />
+            </svg>
+          </button>
+
+          <div class="brand-lockup">
+            <img
+              src="/assets/maps-os-mascot.png"
+              alt="Google Maps Scraper OS mascot"
+              class="brand-mascot"
+              width="28"
+              height="28"
+            />
+            <span class="brand-name">Google Maps Scraper</span>
+            <span class="os-pill mono">OS</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="route-toggle" id="routeToggle" role="group" aria-label="Network route">
+            <button type="button" class="route-btn" data-mode="local">Local</button>
+            <button type="button" class="route-btn active" data-mode="proxy" id="proxyRouteBtn">Proxy</button>
+          </div>
+
+          <span id="parallelStatus" class="parallel-pill mono tabular hidden" title="Active scrape queue slots">
+            0 of 5 running
+          </span>
+
+          <span id="serverStatus" class="health-pill" role="status">
+            <span class="health-dot" aria-hidden="true"></span>
+            <span id="serverStatusText">Checking…</span>
+          </span>
+
+          <button
+            type="button"
+            id="historyBtn"
+            class="topbar-btn"
+            title="Jump to saved runs"
+          >
+            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15 14" />
+            </svg>
+            <span>History</span>
+          </button>
+
+          <button
+            type="button"
+            id="consoleToggleBtn"
+            class="topbar-btn"
+            aria-expanded="false"
+            aria-controls="activityDock"
+          >
+            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" x2="20" y1="19" y2="19" />
+            </svg>
+            <span>Logs</span>
+            <span id="topbarLogsCount" class="pill-count mono tabular">0</span>
+          </button>
+
+          <button
+            type="button"
+            id="themeToggleBtn"
+            class="icon-btn"
+            title="Toggle light or dark theme"
+            aria-label="Toggle color theme"
+          >
+            <svg id="themeIconSun" class="icon hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            <svg id="themeIconMoon" class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dual-Pane Operational Body -->
+      <div class="workbench-body">
+        <!-- Left Sidebar Rail: Scrape Config & Saved History -->
+        <aside id="configRail" class="config-rail" aria-label="Scrape configuration and history">
+          <div class="rail-scroll">
+            <section class="rail-section">
+              <div class="rail-section-head">
+                <h2 class="rail-heading">Search parameters</h2>
+                <span class="badge-tag mono">Maps</span>
+              </div>
+
+              <form id="searchForm" class="search-form">
+                <div class="field-group">
+                  <label for="query" class="field-label">Business query</label>
+                  <div class="input-shell">
+                    <svg class="input-icon icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="query"
+                      class="text-input with-icon with-kbd"
+                      placeholder="e.g. digital marketing agency"
+                      autocomplete="off"
+                      required
+                    />
+                    <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="location" class="field-label">Location</label>
+                  <div class="input-shell">
+                    <svg class="input-icon icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="location"
+                      class="text-input with-icon"
+                      placeholder="e.g. Mumbai, India"
+                      autocomplete="off"
+                    />
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label">Report mode</span>
+                  <div class="segmented-control" id="reportModeToggle" role="group" aria-label="Report extraction mode">
+                    <button type="button" class="seg-btn active" data-mode="fast">Fast</button>
+                    <button type="button" class="seg-btn" data-mode="detail">Detail</button>
+                  </div>
+                  <p class="field-hint" id="reportModeHint">
+                    Fast extracts list feed fields (name, rating, address); skips website and email visits.
+                  </p>
+                </div>
+
+                <div class="field-group">
+                  <label class="toggle-row" for="unlimitedMode">
+                    <span class="field-label">Unlimited scroll</span>
+                    <span class="switch-wrap">
+                      <input type="checkbox" id="unlimitedMode" class="switch-input" checked />
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </span>
+                  </label>
+                  <p class="field-hint" id="unlimitedHint">
+                    Scrolls until the Maps feed ends; rotates proxy when Google caps results.
+                  </p>
+                </div>
+
+                <div id="maxResultsSection" class="field-group hidden">
+                  <div class="label-row">
+                    <label for="maxResults" class="field-label">Max businesses</label>
+                    <span id="maxResultsLabel" class="mono-readout tabular">100</span>
+                  </div>
+                  <input type="range" id="maxResults" class="range-input" min="10" max="500" value="100" step="10" />
+                  <div class="preset-btns" role="group" aria-label="Max results presets">
+                    <button type="button" data-max="50">50</button>
+                    <button type="button" data-max="100" class="active">100</button>
+                    <button type="button" data-max="200">200</button>
+                    <button type="button" data-max="500">500</button>
+                  </div>
+                </div>
+
+                <div class="field-group" id="maxRotationsSection">
+                  <div class="label-row">
+                    <label for="maxRotations" class="field-label">Max proxy rotations</label>
+                    <span id="maxRotationsLabel" class="mono-readout tabular">15</span>
+                  </div>
+                  <input type="range" id="maxRotations" class="range-input" min="1" max="30" value="15" step="1" />
+                  <p class="field-hint" id="maxRotationsHint">
+                    Rotates to a fresh NodeMaven sticky IP on soft-caps or CAPTCHA triggers.
+                  </p>
+                </div>
+
+                <button type="submit" class="btn-primary full-width" id="submitBtn">
+                  <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="6 3 20 12 6 21 6 3" />
+                  </svg>
+                  <span>Start Maps scrape</span>
+                </button>
+              </form>
+            </section>
+
+            <section id="historySection" class="rail-history" aria-label="Saved scrape runs">
+              <div class="rail-section-head">
+                <h2 class="rail-heading">Saved runs</h2>
+                <span id="historyCountBadge" class="rail-count mono tabular">0</span>
+              </div>
+
+              <div class="input-shell history-search-shell">
+                <svg class="input-icon icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input
+                  type="search"
+                  id="historySearch"
+                  class="text-input compact with-icon"
+                  placeholder="Filter saved runs…"
+                  aria-label="Filter saved runs"
+                />
+              </div>
+
+              <div id="historyList" class="history-list">
+                <div class="history-empty">No saved scrapes yet.</div>
+              </div>
+            </section>
+          </div>
+        </aside>
+
+        <!-- Right Main Workspace -->
+        <div class="workspace-column">
+          <main class="workspace-main">
+            <!-- Initial Empty Stage (Mascot strictly restrained to 52px) -->
+            <section id="welcomeView" class="empty-workbench">
+              <img
+                src="/assets/maps-os-mascot.png"
+                alt="Google Maps Scraper OS mascot"
+                class="mascot-empty"
+                width="52"
+                height="52"
+              />
+              <h1>Ready to extract Google Maps leads</h1>
+              <p class="empty-copy">
+                Configure your business query, location, Local or Proxy route, and Fast or Detail mode on the left to collect structured listings and export CSV datasets.
+              </p>
+              <button type="button" id="focusQueryBtn" class="btn-primary">
+                <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <span>Start new scrape</span>
+              </button>
+            </section>
+
+            <!-- Skeleton Loader on Saved Run Fetch -->
+            <section id="workspaceSkeleton" class="skeleton-panel hidden" aria-hidden="true">
+              <div class="skeleton-bar title"></div>
+              <div class="skeleton-bar sub"></div>
+              <div class="skeleton-rows">
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+                <div class="skeleton-row"></div>
+              </div>
+            </section>
+
+            <!-- Active / Loaded Scrape Workspace -->
+            <section id="jobView" class="job-workspace hidden" aria-live="polite">
+              <!-- Overview Strip & Tabular KPI Bar -->
+              <div class="overview-card">
+                <div class="overview-top">
+                  <div class="overview-title-block">
+                    <div class="title-line">
+                      <h1 id="jobTitle" class="job-title">Scrape</h1>
+                      <span id="jobStatusBadge"></span>
+                    </div>
+                    <p id="jobMeta" class="job-meta mono tabular"></p>
+                  </div>
+
+                  <div class="overview-actions">
+                    <div class="kpi-strip mono tabular" aria-label="Scrape metrics">
+                      <div class="kpi-cell">
+                        <span class="kpi-label">Collected</span>
+                        <strong class="kpi-val accent" id="statCollected">0</strong>
+                      </div>
+                      <div class="kpi-cell">
+                        <span class="kpi-label">Scrolls</span>
+                        <strong class="kpi-val" id="statScrolls">0</strong>
+                      </div>
+                      <div class="kpi-cell">
+                        <span class="kpi-label">Rotations</span>
+                        <strong class="kpi-val" id="statRotations">0</strong>
+                      </div>
+                      <div class="kpi-cell">
+                        <span class="kpi-label">Rejects</span>
+                        <strong class="kpi-val warn" id="statRejects">0</strong>
+                      </div>
+                    </div>
+
+                    <div class="job-btn-group">
+                      <a id="exportBtn" class="btn-secondary-sm primary-outline hidden" href="#" download>
+                        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="7 10 12 15 17 10" />
+                          <line x1="12" x2="12" y1="15" y2="3" />
+                        </svg>
+                        <span>Export CSV</span>
+                      </a>
+
+                      <button type="button" id="stopBtn" class="btn-danger-sm hidden">
+                        <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect width="14" height="14" x="5" y="5" rx="2" />
+                        </svg>
+                        <span>Stop task</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="failureBanner" class="status-banner error hidden" role="alert"></div>
+                <div id="rejectBanner" class="status-banner warning hidden" role="status"></div>
+                <div id="reportModeBanner" class="status-banner info hidden"></div>
+              </div>
+
+              <!-- High-Density Filterable & Sortable Results Table -->
+              <section class="results-card" aria-label="Extracted Google Maps businesses">
+                <div class="results-toolbar">
+                  <div class="filter-controls">
+                    <div class="input-shell table-search-shell">
+                      <svg class="input-icon icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                      </svg>
+                      <input
+                        type="search"
+                        id="tableFilter"
+                        class="text-input compact with-icon"
+                        placeholder="Search name, category, email, address…"
+                        aria-label="Filter results"
+                      />
+                    </div>
+
+                    <select id="filterRating" class="filter-select" aria-label="Minimum rating">
+                      <option value="">Rating: Any</option>
+                      <option value="3">Rating: 3.0+</option>
+                      <option value="3.5">Rating: 3.5+</option>
+                      <option value="4">Rating: 4.0+</option>
+                      <option value="4.5">Rating: 4.5+</option>
+                    </select>
+
+                    <select id="filterPhone" class="filter-select" aria-label="Phone availability">
+                      <option value="">Phone: Any</option>
+                      <option value="yes">Phone: Exists</option>
+                      <option value="no">Phone: Missing</option>
+                    </select>
+
+                    <select id="filterWebsite" class="filter-select" aria-label="Website availability">
+                      <option value="">Website: Any</option>
+                      <option value="yes">Website: Exists</option>
+                      <option value="no">Website: Missing</option>
+                    </select>
+
+                    <select id="filterEmail" class="filter-select" aria-label="Email availability">
+                      <option value="">Email: Any</option>
+                      <option value="yes">Email: Exists</option>
+                      <option value="no">Email: Missing</option>
+                    </select>
+                  </div>
+
+                  <span id="filterCount" class="filter-count mono tabular"></span>
+                </div>
+
+                <span id="resultsSortStatus" class="sr-only" role="status" aria-live="polite"></span>
+
+                <div class="sheet-wrap" tabindex="0" role="region" aria-labelledby="resultsTableCaption">
+                  <table class="results-table" id="resultsTable">
+                    <caption id="resultsTableCaption" class="sr-only">Google Maps scraped businesses</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" data-type="number" class="col-pos">
+                          <button type="button" class="th-sort-btn" commandfor="resultsTable" command="--sort" aria-description="Sortable">
+                            <span>#</span>
+                            <span class="sort-glyph" aria-hidden="true"></span>
+                          </button>
+                        </th>
+                        <th scope="col" data-type="text" class="col-sticky">
+                          <button type="button" class="th-sort-btn" commandfor="resultsTable" command="--sort" aria-description="Sortable">
+                            <span>Business</span>
+                            <span class="sort-glyph" aria-hidden="true"></span>
+                          </button>
+                        </th>
+                        <th scope="col" data-type="number">
+                          <button type="button" class="th-sort-btn" commandfor="resultsTable" command="--sort" aria-description="Sortable">
+                            <span>Rating</span>
+                            <span class="sort-glyph" aria-hidden="true"></span>
+                          </button>
+                        </th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Website</th>
+                        <th scope="col">Email</th>
+                        <th scope="col" data-type="text">
+                          <button type="button" class="th-sort-btn" commandfor="resultsTable" command="--sort" aria-description="Sortable">
+                            <span>Address</span>
+                            <span class="sort-glyph" aria-hidden="true"></span>
+                          </button>
+                        </th>
+                        <th scope="col">Maps</th>
+                      </tr>
+                    </thead>
+                    <tbody id="resultsBody"></tbody>
+                  </table>
+                </div>
+              </section>
+            </section>
+          </main>
+
+          <!-- Collapsible Ink Terminal Activity Dock -->
+          <section id="activityDock" class="activity-dock collapsed" aria-label="Scrape activity logs">
+            <div class="dock-bar" id="dockHeaderToggle">
+              <div class="dock-left">
+                <span class="dock-chevron" aria-hidden="true">
+                  <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m18 15-6-6-6 6" />
+                  </svg>
+                </span>
+                <svg class="icon dock-term-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5" />
+                  <line x1="12" x2="20" y1="19" y2="19" />
+                </svg>
+                <span class="dock-title">Activity</span>
+                <span id="dockLogCount" class="dock-count mono tabular">0</span>
+              </div>
+
+              <div class="dock-right">
+                <div class="log-filters" role="group" aria-label="Filter log level">
+                  <button type="button" class="log-filter active" data-level="all">All</button>
+                  <button type="button" class="log-filter" data-level="info">Info</button>
+                  <button type="button" class="log-filter" data-level="success">Success</button>
+                  <button type="button" class="log-filter" data-level="warn">Warn</button>
+                  <button type="button" class="log-filter" data-level="error">Error</button>
+                </div>
+                <button type="button" id="copyLogsBtn" class="dock-action-btn">
+                  <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="logPanel" class="log-panel mono">
+              <div class="log-placeholder">Waiting for Google Maps scrape run…</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

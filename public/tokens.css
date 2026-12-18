@@ -1,0 +1,144 @@
+/* ==========================================================================
+   Google Maps Scraper OS — Design System Tokens
+   Ocean Teal · Marigold Amber · Mineral Slate (Light default + Dark mode)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  /* Brand & Accent */
+  --brand-primary: #0B6E65;
+  --brand-primary-hover: #095A53;
+  --brand-primary-active: #074741;
+  --brand-primary-subtle: #E6F4F2;
+  --brand-mascot-teal: #0E857B;
+  --brand-secondary: #132B30;
+  --accent-amber: #D97706;
+  --accent-amber-bright: #F5A01A;
+  --accent-amber-subtle: #FEF6E7;
+
+  /* Surfaces */
+  --bg-app: #F7F9F9;
+  --bg-sidebar: #F1F5F5;
+  --bg-workspace: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #F4F7F7;
+  --bg-console: #0F2429;
+  --bg-console-bar: #163036;
+
+  /* Borders */
+  --border-default: #E1E8E8;
+  --border-strong: #C7D4D4;
+  --border-subtle: #EDF2F2;
+  --border-console: #23434B;
+
+  /* Typography */
+  --text-primary: #0F2429;
+  --text-secondary: #475D63;
+  --text-muted: #748A8F;
+  --text-muted-aa: #4D6368; /* >= 5.5:1 WCAG AA readable muted text across #FFF/#F1F5F5 */
+  --text-disabled: #A6B7BB;
+  --text-inverse: #FFFFFF;
+  --text-console: #EEF4F4;
+  --text-console-muted: #A9BEC2;
+
+  /* Interactive States */
+  --state-hover: #EEF3F3;
+  --state-selected: #E6F4F2;
+  --state-disabled-bg: #F1F4F4;
+  --focus-ring: 0 0 0 3px rgba(11, 110, 101, 0.16);
+
+  /* Semantic & Job Execution Status */
+  --status-running-fg: #0369A1;
+  --status-running-bg: #E8F4FC;
+  --status-running-border: #BAE6FD;
+  --status-completed-fg: #0F766E;
+  --status-completed-bg: #E6F5F3;
+  --status-completed-border: #99E2D8;
+  --status-queued-fg: #475569;
+  --status-queued-bg: #F1F5F9;
+  --status-queued-border: #CBD5E1;
+  --status-warning-fg: #B45309;
+  --status-warning-bg: #FEF3C7;
+  --status-warning-border: #FCD34D;
+  --status-failed-fg: #B91C1C;
+  --status-failed-bg: #FEECEC;
+  --status-failed-border: #FCA5A5;
+
+  /* Fonts */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii & Shadows */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 9999px;
+  --shadow-sm: 0 1px 2px rgba(15, 36, 41, 0.04);
+  --shadow-popover: 0 4px 12px -2px rgba(15, 36, 41, 0.08), 0 0 0 1px rgba(15, 36, 41, 0.06);
+  --shadow-modal: 0 16px 32px -8px rgba(15, 36, 41, 0.14), 0 0 0 1px rgba(15, 36, 41, 0.08);
+
+  /* Motion & Dimensions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-panel: 220ms;
+  --header-height: 54px;
+  --rail-width: 320px;
+  --range-pct: 48%;
+}
+
+[data-theme="dark"] {
+  --brand-primary: #16A394;
+  --brand-primary-hover: #1EC0AE;
+  --brand-primary-active: #0F8C7F;
+  --brand-primary-subtle: #0F2E2C;
+  --brand-secondary: #E6F0F0;
+  --accent-amber: #F5A01A;
+  --accent-amber-bright: #FBBF24;
+  --accent-amber-subtle: #2E220D;
+
+  --bg-app: #0B1214;
+  --bg-sidebar: #0F181B;
+  --bg-workspace: #111C20;
+  --bg-card: #142126;
+  --bg-elevated: #1A2A30;
+  --bg-subtle: #17252A;
+  --bg-console: #090E10;
+  --bg-console-bar: #0F181B;
+
+  --border-default: #22343A;
+  --border-strong: #324A52;
+  --border-subtle: #1A292E;
+  --border-console: #22343A;
+
+  --text-primary: #EEF4F4;
+  --text-secondary: #B4C6CA;
+  --text-muted: #697E84;
+  --text-muted-aa: #93A8AD;
+  --text-disabled: #465A60;
+  --text-inverse: #0B1214;
+  --text-console: #EEF4F4;
+  --text-console-muted: #9FB2B6;
+
+  --state-hover: #18272C;
+  --state-selected: #123330;
+  --state-disabled-bg: #152024;
+  --focus-ring: 0 0 0 3px rgba(22, 163, 148, 0.25);
+
+  --status-running-fg: #38BDF8;
+  --status-running-bg: #0D283A;
+  --status-running-border: #1B4866;
+  --status-completed-fg: #2DD4BF;
+  --status-completed-bg: #0D2D2A;
+  --status-completed-border: #19534D;
+  --status-queued-fg: #94A3B8;
+  --status-queued-bg: #1E293B;
+  --status-queued-border: #334155;
+  --status-warning-fg: #FBBF24;
+  --status-warning-bg: #2D220B;
+  --status-warning-border: #5E4514;
+  --status-failed-fg: #F87171;
+  --status-failed-bg: #321417;
+  --status-failed-border: #632429;
+}
